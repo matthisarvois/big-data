@@ -8,6 +8,7 @@ dependencies = [
     "db-dtypes>=1.4.4",
     "google-cloud-bigquery>=3.38.0",
     "google-cloud-storage>=3.7.0",
+    "ipykernel>=7.1.0",
     "pandas>=2.3.3",
     "python-dotenv>=1.2.1",
     "requests>=2.32.5",

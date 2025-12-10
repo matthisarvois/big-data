@@ -1,0 +1,11 @@
+[project]
+name = "big-data-sncf"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "dotenv>=0.9.9",
+    "google-cloud>=0.34.0",
+    "google-cloud-storage>=3.7.0",
+]

@@ -16,77 +16,83 @@ m2-univ-reims-sep-cs-etl-sncf-gcp/
 │   └── bq_utils.py                        # Utilitaires BigQuery
 ├── data/                                  # Données locales (temporaires)
 ├── secrets/                               # Credentials GCP
-└── requirements.txt                       # Dépendances Python
+└── pyproject.toml                          # Dépendances gérées via uv
 ```
 
 ## Architecture du Pipeline
 
 Le pipeline suit une architecture en **3 couches** (Medallion Architecture) :
 
-1. **Bronze** (GCS) : Données brutes, non transformées
-2. **Silver** (BigQuery) : Données brutes chargées sur BigQuery
-3. **Gold** (BigQuery) : Données Nettoyées, agrégées et optimisées pour l'analyse métier
+1. **Bronze** (GCS) : Données brutes, non transformées  
+2. **Silver** (BigQuery) : Données nettoyées et schématisées  
+3. **Gold** (BigQuery) : Données enrichies et prêtes pour l'analyse métier  
+
+---
 
 ## Liens vers les Sources de Données
 
 ### Île-de-France Mobilités
-- **Portail Open Data** : https://data.iledefrance-mobilites.fr/
-- **API Documentation** : https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/
-- **Datasets utilisés** :
-  - [Emplacement des gares](https://data.iledefrance-mobilites.fr/explore/dataset/emplacement-des-gares-idf/)
-  - [Référentiel des lignes](https://data.iledefrance-mobilites.fr/explore/dataset/referentiel-des-lignes/)
-  - [Arrêts](https://data.iledefrance-mobilites.fr/explore/dataset/arrets/)
-  - [Liste des transporteurs](https://data.iledefrance-mobilites.fr/explore/dataset/liste-transporteurs/)
-  - [Validations historiques réseau ferré](https://data.iledefrance-mobilites.fr/explore/dataset/histo-validations-reseau-ferre/)
+- Portail Open Data : https://data.iledefrance-mobilites.fr/
+- API Documentation : https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/
+- Datasets utilisés :
+  - Emplacement des gares  
+  - Référentiel des lignes  
+  - Arrêts  
+  - Liste des transporteurs  
+  - Validations historiques réseau ferré  
 
-### Ministère de l'Éducation Nationale
-- **Portail Open Data** : https://data.education.gouv.fr/
-- **Dataset** : [Calendrier scolaire](https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/)
+### Ministère de l'Éducation Nationale  
+- Portail Open Data : https://data.education.gouv.fr/  
+- Dataset : https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/
 
-### API Calendrier Gouv
-- **Documentation** : https://calendrier.api.gouv.fr/
-- **Endpoint Jours Fériés** : https://calendrier.api.gouv.fr/jours-feries/
+### API Calendrier Gouv  
+- Documentation : https://calendrier.api.gouv.fr/  
+- Endpoint Jours Fériés : https://calendrier.api.gouv.fr/jours-feries/
 
-### Open-Meteo
-- **Documentation** : https://open-meteo.com/en/docs
-- **API Historique** : https://open-meteo.com/en/docs/historical-weather-api
+### Open-Meteo  
+- Documentation : https://open-meteo.com/en/docs  
+- API Historique : https://open-meteo.com/en/docs/historical-weather-api  
 
-### GeoAPI
-- **Documentation** : https://geo.api.gouv.fr/
-- **API Communes** : https://geo.api.gouv.fr/communes
+### GeoAPI  
+- Documentation : https://geo.api.gouv.fr/  
+- API Communes : https://geo.api.gouv.fr/communes  
 
-## Démarrage Rapide
+---
 
-### Prérequis
+# Démarrage Rapide
 
-1. **Compte Google Cloud Platform** avec un projet créé
-2. **Service Account** avec les permissions nécessaires
-3. **Bucket GCS** créé
-4. **Python 3.11+** avec les packages installés
+## Prérequis
 
-### Installation
+1. Compte Google Cloud Platform avec un projet actif  
+2. Service Account avec les permissions nécessaires  
+3. Bucket GCS créé  
+4. Python 3.11+  
+5. uv installé (gestionnaire de dépendances)
+
+---
+
+# Installation (version uv)
 
 ```bash
 # Cloner le repository
-git clone https://github.com/ettouilebouael/m2-univ-reims-sep-cs-etl-sncf-gcp
-cd m2-univ-reims-sep-cs-etl-sncf-gcp
+git clone https://gitlab-mi.univ-reims.fr/coll0155/big-data-sncf.git
+cd big-data-sncf
 
-# Créer un environnement virtuel
-python -m venv venv
+# Installer uv si nécessaire
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Activer l'environnement virtuel
-# Sur macOS/Linux :
-source venv/bin/activate
-# Sur Windows :
-# venv\Scripts\activate
+# Installer toutes les dépendances du projet
+uv sync
 
-# Installer les dépendances
-pip install -r requirements.txt
+# Ajouter un kernel Jupyter (recommandé pour les notebooks)
+uv run python -m ipykernel install --user --name big-data-sncf --display-name "Python (big-data-sncf)"
 ```
 
-### Configuration
+---
 
-Créer un fichier `.env` à la racine du projet :
+## Configuration
+
+Créer un fichier `.env` à la racine du projet contenant :
 
 ```env
 PROJECT_ID=your-gcp-project-id
@@ -94,32 +100,52 @@ GOOGLE_APPLICATION_CREDENTIALS=secrets/your-service-account.json
 BUCKET_NAME=your-gcs-bucket-name
 ```
 
-### Exécution des Notebooks
+Placer le fichier JSON dans `secrets/` (ne jamais le versionner).
 
-1. **Notebook 0** : Tester la connexion à GCS et BigQuery
-2. **Notebook 1** : Extraire et ingérer les données vers GCS (bronze)
-3. **Notebook 2** : Charger les données vers BigQuery (silver)
-4. **Notebook 3** : Analyser les données pour préparer la couche gold
+---
+
+## Exécution des Notebooks
+
+Lancer Jupyter via uv :
+
+```bash
+uv run jupyter lab
+```
+
+Description des notebooks :
+
+1. `0_test_connection.ipynb` – Vérification des connexions GCS et BigQuery  
+2. `1_[EXTRACT]_ingest_to_gcs.ipynb` – Extraction via API et ingestion dans GCS (bronze)  
+3. `2_[LOAD]_load_to_bigquery.ipynb` – Chargement vers BigQuery (silver)  
+4. `3_[TRANSFORM]_analyze_for_gold.ipynb` – Transformation analytique (gold)  
+
+---
 
 ## Documentation des Notebooks
 
-- **`0_test_connection.ipynb`** : Vérification de la configuration et des connexions
-- **`1_[EXTRACT]_ingest_to_gcs.ipynb`** : Extraction depuis les APIs publiques et ingestion vers GCS
-- **`2_[LOAD]_load_to_bigquery.ipynb`** : Chargement des données depuis GCS vers BigQuery avec schéma en étoile
-- **`3_[TRANSFORM]_analyze_for_gold.ipynb`** : Analyse des données pour identifier les transformations nécessaires à la couche gold
+- `0_test_connection.ipynb` : Vérifie l'environnement et les accès GCP  
+- `1_[EXTRACT]_ingest_to_gcs.ipynb` : Extraction & ingestion dans GCS  
+- `2_[LOAD]_load_to_bigquery.ipynb` : Structuration et chargement dans BigQuery  
+- `3_[TRANSFORM]_analyze_for_gold.ipynb` : Analyses et préparation de la couche gold  
+
+---
 
 ## Technologies Utilisées
-- **Google Cloud Python SDK** : Interaction avec les services GCP
-- **Google Cloud Storage (GCS)** : Stockage des données brutes
-- **BigQuery** : Data warehouse pour l'analyse
-- **Python**
-- **Pandas**
 
+- Google Cloud Storage  
+- BigQuery  
+- Google Cloud Python SDK  
+- Pandas  
+- uv  
+- Jupyter  
+
+---
 
 ## Licence
 
-Ce projet est destiné à un usage pédagogique dans le cadre du M2 SEP et M2 CS de l'Université de Reims Champagne-Ardenne.
+Projet pédagogique pour le Master M2 SEP et M2 CS de l’Université de Reims Champagne-Ardenne.
 
 ## Auteurs
 
-Projet réalisé dans le cadre des M2 SEP et M2 CS de l'université de Reims Champagne-Ardenne.
+Projet initial : Mohamed Ettouil  
+Adaptation : Nicolas Collin

@@ -21,4 +21,3 @@ __all__ = [
     "load_parquet_from_gcs",
     "load_csv_from_gcs",
 ]
-

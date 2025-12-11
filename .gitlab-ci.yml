@@ -41,7 +41,7 @@ typecheck:
   stage: typecheck
   extends: .ci-template
   script:
-    - uv run mypy --ignore-missing-imports src
+    - uvx run mypy --ignore-missing-imports src
   allow_failure: true
 
 # look for vulnerable dependencies

@@ -4,10 +4,8 @@ stages:
   - audit
   - test
 
-
-# template for uv installation
+# Template for uv installation on Raspberry Pi shell runner
 .ci-template:
-  # image: python:3.13-slim
   cache:
     key: "uv-cache"
     paths:
@@ -15,11 +13,20 @@ stages:
   variables:
     UV_CACHE_DIR: .uv-cache
   before_script:
-  - python -m pip install --upgrade pip
-  - python -m pip install uv
-  - uv --version
-  - uv sync --frozen || uv sync
-
+    # S'assurer que le dossier des binaires locaux est dans le PATH
+    - export PATH="$HOME/.local/bin:$PATH"
+    # Installer uv seulement s'il n'est pas déjà présent (pas de pip, uniquement curl)
+    - |
+      if ! command -v uv >/dev/null 2>&1; then
+        echo "uv non trouvé, installation via script officiel..."
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+      else
+        echo "uv déjà installé, on réutilise la version existante."
+      fi
+    # Afficher la version de uv pour debug
+    - uv --version
+    # Installer les dépendances à partir de pyproject.toml
+    - uv sync --frozen || uv sync
 
 # pre-commit hooks
 lint:
@@ -29,7 +36,6 @@ lint:
     - uv run pre-commit run --all-files --show-diff-on-failure
   allow_failure: true
 
-
 # mypy static type checker
 typecheck:
   stage: typecheck
@@ -37,7 +43,6 @@ typecheck:
   script:
     - uv run mypy --ignore-missing-imports src
   allow_failure: true
-
 
 # look for vulnerable dependencies
 audit:
@@ -47,7 +52,6 @@ audit:
     - uvx pip-audit --version
     - uvx pip-audit .
   allow_failure: true
-
 
 # unit tests, doctests, and behave tests
 test:

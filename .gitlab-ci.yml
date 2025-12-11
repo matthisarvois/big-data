@@ -33,7 +33,7 @@ lint:
   stage: lint
   extends: .ci-template
   script:
-    - uv run pre-commit run --all-files --show-diff-on-failure
+    - uvx pre-commit run --all-files --show-diff-on-failure
   allow_failure: true
 
 # mypy static type checker

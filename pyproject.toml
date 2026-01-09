@@ -10,6 +10,7 @@ dependencies = [
     "google-cloud-storage>=3.7.0",
     "ipykernel>=7.1.0",
     "pandas>=2.3.3",
+    "pyspark>=4.1.1",
     "python-dotenv>=1.2.1",
     "requests>=2.32.5",
 ]
